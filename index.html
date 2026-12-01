@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linguist’s Lab: phonology and morphology</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Gentium+Plus:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#ffffff;--ink:#1b2340;--mute:#5b6480;--line:#d5dbe8;--pa:#0f8b8d;--ma:#6a4fb3;--ok:#1f8a4c;--bad:#c4362f;--hl:#fde9a8;
+--h:'Bricolage Grotesque',system-ui,sans-serif;--b:'Gentium Plus','Noto Serif','Charis SIL',Georgia,serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121729;--card:#1c2340;--ink:#eef1fb;--mute:#a3accb;--line:#323b63;--pa:#3fc4c6;--ma:#a58cf0;--ok:#4cc37f;--bad:#ff7d75;--hl:#6b5a1c}}
+:root[data-theme="dark"]{--bg:#121729;--card:#1c2340;--ink:#eef1fb;--mute:#a3accb;--line:#323b63;--pa:#3fc4c6;--ma:#a58cf0;--ok:#4cc37f;--bad:#ff7d75;--hl:#6b5a1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--b);font-size:19px;line-height:1.5;--acc:var(--pa)}
+body[data-t="m"]{--acc:var(--ma)}
+main{max-width:640px;margin:0 auto;padding:22px 16px 48px}
+h1,h2,h3{font-family:var(--h);line-height:1.1;margin:0}
+h1{font-size:clamp(2.2rem,9vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.1rem;font-weight:800;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%}
+p{margin:.5em 0}.mute{color:var(--mute)}
+.xp{display:inline-block;font-family:var(--h);font-weight:800;background:var(--card);border:2px solid var(--line);border-radius:30px;padding:4px 14px;margin-top:10px}
+.mode{all:unset;cursor:pointer;display:block;width:100%;background:var(--card);border:2px solid var(--line);border-left-width:8px;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.mode.p{border-left-color:var(--pa)}.mode.m{border-left-color:var(--ma)}
+.mode:hover{border-color:var(--ink)}
+.mode b{font-family:var(--h);font-size:1.2rem;display:block}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;font-family:var(--h);font-weight:600;color:var(--mute);font-size:.95rem}
+.track{height:8px;background:var(--line);border-radius:8px;margin:10px 0 16px;overflow:hidden}
+.fill{height:100%;background:var(--acc);width:0;transition:width .3s}
+.stage{background:var(--card);border:2px solid var(--line);border-top:6px solid var(--acc);border-radius:20px;padding:20px;text-align:center}
+.big{font-size:3.6rem;font-weight:700;line-height:1.1}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{all:unset;cursor:pointer;display:block;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;text-align:center}
+.opt.right,.sym.right{background:color-mix(in srgb,var(--ok) 20%,var(--card));border-color:var(--ok)}
+.opt.wrong,.sym.wrong{background:color-mix(in srgb,var(--bad) 18%,var(--card));border-color:var(--bad)}
+.opt[disabled],.sym[disabled]{cursor:default}
+.chart{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;min-width:560px;width:100%}
+th{font-family:var(--h);font-size:.72rem;color:var(--mute);font-weight:600;padding:4px 2px}
+th.r{text-align:right;padding-right:8px;white-space:nowrap}
+td{border:1px solid var(--line);height:50px;padding:2px}
+td div{display:flex;gap:3px;justify-content:center}
+.sym{all:unset;cursor:pointer;min-width:30px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:8px;background:var(--card);font-size:1.2rem;font-weight:700}
+.sym:hover:not([disabled]){border-color:var(--acc)}
+.tiles{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;margin:8px 0}
+.l{font-size:2.2rem;font-weight:700}
+.gap{all:unset;cursor:pointer;width:18px;height:48px;display:flex;justify-content:center;border-radius:6px}
+.gap::before{content:'';width:2px;height:100%;background:var(--line)}
+.gap.cut::before{width:5px;background:var(--acc);border-radius:3px}
+.seg{font-size:2.2rem;font-weight:700;padding:0 6px;border-radius:8px}
+.seg.cur{background:var(--hl)}
+.fb{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-align:left}
+.fb strong{font-family:var(--h)}
+.btn{all:unset;cursor:pointer;display:inline-block;margin-top:14px;background:var(--ink);color:var(--bg);font-family:var(--h);font-weight:600;padding:12px 22px;border-radius:12px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink);margin-left:8px}
+.score{font-family:var(--h);font-weight:800;font-size:4rem;margin:.1em 0}
+.share{font-size:1.6rem;letter-spacing:.1em}
+.back{all:unset;cursor:pointer;display:inline-block;font-family:var(--h);font-weight:600;color:var(--ink);border:2px solid var(--line);background:var(--card);border-radius:30px;padding:6px 16px;margin-bottom:14px}
+.back:hover{border-color:var(--ink)}
+.vow{display:flex;flex-wrap:wrap;gap:8px}.vow .sym{min-width:54px;height:42px;font-size:1.3rem}
+.notes{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 18px}
+#gdetail p{margin:.3em 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <h1>Linguist’s Lab</h1>
+  <p>Train like a linguist: build sounds from their features, then take words apart into morphemes. Earn XP as you go.</p>
+  <div class="xp" id="hxp">0 XP · Curious Listener</div>
+  <button class="mode p" id="gbtn"><b>📖 IPA guide</b><span class="mute">Tap any symbol to see how it is described and a word that uses it.</span></button>
+  <h3><span class="dot" style="background:var(--pa)"></span>Phonology</h3>
+  <button class="mode p" data-m="tap"><b>Tap the chart</b><span class="mute">Find the sound on the consonant chart from its description.</span></button>
+  <button class="mode p" data-m="name"><b>Name that sound</b><span class="mute">See an IPA symbol, then pick its voicing, place and manner.</span></button>
+  <button class="mode p" data-m="find"><b>Find the sound</b><span class="mute">Which word contains this IPA symbol?</span></button>
+  <button class="mode p" data-m="read"><b>Read the transcription</b><span class="mute">Decode the IPA and pick the word.</span></button>
+  <button class="mode p" data-m="count"><b>Sounds, not letters</b><span class="mute">How many sounds are in the word?</span></button>
+  <h3><span class="dot" style="background:var(--ma)"></span>Morphology</h3>
+  <button class="mode m" data-m="slice"><b>Morpheme slicer</b><span class="mute">Cut each word into morphemes, then label every piece.</span></button>
+  <p class="mute" style="font-size:.9rem">English consonants, General American. Spellings are simplified where a morpheme changes form.</p>
+</section>
+
+<section id="play" class="hidden">
+  <button class="back" id="back" aria-label="Back to menu">← Menu</button>
+  <div class="bar"><span id="mname"></span><span id="count"></span><span id="pxp"></span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="stage"><div id="vis"></div><p id="q"></p><div id="body"></div></div>
+  <div class="opts" id="opts"></div>
+  <div id="fbwrap"></div>
+</section>
+
+<section id="guide" class="hidden">
+  <button class="back" id="gback" aria-label="Back to menu">← Menu</button>
+  <h2>IPA guide</h2>
+  <p class="mute">English sounds, General American. Tap a symbol to see its description.</p>
+  <div class="stage" id="gdetail"><p class="mute">Tap a symbol below.</p></div>
+  <h3><span class="dot" style="background:var(--pa)"></span>Consonants</h3>
+  <p class="mute" style="font-size:.9rem">In each cell, the left symbol is voiceless and the right one is voiced. Swipe sideways to see every place of articulation.</p>
+  <div class="chart" id="gchart"></div>
+  <h3><span class="dot" style="background:var(--pa)"></span>Vowels</h3>
+  <div class="vow" id="gvow"></div>
+  <h3><span class="dot" style="background:var(--pa)"></span>Reading the symbols</h3>
+  <div class="notes">
+    <p><b>/slashes/</b> show phonemes. <b>[square brackets]</b> show the exact pronunciation, as in [pʰɪn].</p>
+    <p><b>ˈ</b> before a syllable marks stress: /ˈwɔtɚ/. <b>ː</b> marks a long sound, and <b>ʰ</b> marks aspiration.</p>
+    <p><b>Voiced</b> sounds make your vocal folds vibrate. Touch your throat and compare /s/ with /z/.</p>
+    <p>IPA writes sounds, not spellings: “though” is /ðoʊ/ and “fish” is /fɪʃ/.</p>
+  </div>
+</section>
+
+<section id="end" class="hidden">
+  <div class="stage">
+    <h2 id="etitle"></h2>
+    <div class="score" id="escore"></div>
+    <div class="share" id="eshare" aria-hidden="true"></div>
+    <p id="etext"></p>
+  </div>
+  <button class="btn" id="again">Play again</button><button class="btn alt" id="copy">Copy my result</button><button class="btn alt" id="home2">Menu</button>
+  <p class="mute" id="copied" role="status"></p>
+</section>
+</main>
+<script>
+var PL=['bilabial','labiodental','dental','alveolar','postalveolar','palatal','velar','glottal'];
+var MN=['plosive','nasal','fricative','affricate','approximant','lateral approximant'];
+var S={p:['bilabial','plosive',0,'pin'],b:['bilabial','plosive',1,'bin'],t:['alveolar','plosive',0,'tin'],d:['alveolar','plosive',1,'din'],k:['velar','plosive',0,'kin'],g:['velar','plosive',1,'go'],
+m:['bilabial','nasal',1,'man'],n:['alveolar','nasal',1,'no'],'ŋ':['velar','nasal',1,'sing'],f:['labiodental','fricative',0,'fan'],v:['labiodental','fricative',1,'van'],
+'θ':['dental','fricative',0,'thin'],'ð':['dental','fricative',1,'this'],s:['alveolar','fricative',0,'sip'],z:['alveolar','fricative',1,'zip'],'ʃ':['postalveolar','fricative',0,'ship'],
+'ʒ':['postalveolar','fricative',1,'vision'],h:['glottal','fricative',0,'hat'],'tʃ':['postalveolar','affricate',0,'chip'],'dʒ':['postalveolar','affricate',1,'jam'],
+'ɹ':['alveolar','approximant',1,'red'],j:['palatal','approximant',1,'yes'],l:['alveolar','lateral approximant',1,'leg']};
+var MNAME={tap:'Tap the chart',name:'Name that sound',find:'Find the sound',read:'Read the transcription',count:'Sounds, not letters',slice:'Morpheme slicer'};
+var QZ={
+find:{q:'Which word contains this sound?',items:[
+{v:'/θ/',o:['think','this','sing'],a:'think',e:'/θ/ is the unvoiced “th”. “This” has its voiced twin /ð/, and “sing” has /s/.'},
+{v:'/ð/',o:['thin','this','zip'],a:'this',e:'/ð/ is the voiced “th”. Put a hand on your throat: it buzzes. “Thin” has unvoiced /θ/.'},
+{v:'/ʃ/',o:['sip','chip','ship'],a:'ship',e:'/ʃ/ is the “sh” sound. “Chip” starts with /tʃ/, a different sound.'},
+{v:'/tʃ/',o:['share','chair','care'],a:'chair',e:'/tʃ/ is a stop followed by a hiss. It is one sound, written “ch”.'},
+{v:'/ŋ/',o:['sin','sign','sing'],a:'sing',e:'/ŋ/ is the “ng” sound. There is no separate g to pronounce. “Sign” is /saɪn/.'},
+{v:'/ʒ/',o:['vicious','vision','visit'],a:'vision',e:'/ʒ/ is the voiced twin of /ʃ/. “Vicious” has /ʃ/, the unvoiced one.'},
+{v:'/j/',o:['gym','jam','yes'],a:'yes',e:'In IPA, /j/ is the “y” of “yes”. The “j” of “jam” is written /dʒ/.'},
+{v:'/ə/',o:['apple','about','easy'],a:'about',e:'/ə/ is schwa, the most common vowel in English. It is the unstressed first sound in “about”.'}]},
+read:{q:'Which word is this?',items:[
+{v:'/bit/',o:['bit','beat','bet'],a:'beat',e:'/i/ is the long “ee” vowel. “Bit” is /bɪt/ and “bet” is /bɛt/.'},
+{v:'/ðoʊ/',o:['though','tough','thought'],a:'though',e:'Same letters, three sounds: though /ðoʊ/, tough /tʌf/, thought /θɔt/.'},
+{v:'/naɪf/',o:['night','knife','nine'],a:'knife',e:'The k is silent, so “knife” begins with /n/ and ends in /f/.'},
+{v:'/ˈwɔtɚ/',o:['waiter','winter','water'],a:'water',e:'The mark ˈ shows stress on the first syllable. “Waiter” would be /ˈweɪtɚ/.'},
+{v:'/fɪʃ/',o:['fish','fist','fresh'],a:'fish',e:'Three sounds: /f/, /ɪ/, /ʃ/. The “sh” is one symbol.'},
+{v:'/tʃiz/',o:['chess','chase','cheese'],a:'cheese',e:'It ends with /z/, not /s/, even though the spelling has an s and an e.'}]},
+count:{q:'How many sounds does this word have?',items:[
+{v:'ship',o:['2','3','4'],a:'3',e:'/ʃɪp/: three sounds from four letters, because “sh” is one sound.'},
+{v:'box',o:['2','3','4'],a:'4',e:'/bɑks/: x hides two sounds, /k/ and /s/. Three letters, four sounds.'},
+{v:'though',o:['2','3','6'],a:'2',e:'/ðoʊ/: just /ð/ and /oʊ/. Six letters, two sounds.'},
+{v:'knight',o:['3','5','6'],a:'3',e:'/naɪt/: silent k, silent gh, and “igh” is one vowel sound.'},
+{v:'queen',o:['3','4','5'],a:'4',e:'/kwin/: q hides /kw/, and “ee” is one vowel sound.'},
+{v:'wrong',o:['3','4','5'],a:'3',e:'/rɔŋ/: the w is silent and “ng” is a single sound.'}]}};
+var LB={root:'Root',prefix:'Prefix',deriv:'Derivational suffix',infl:'Inflectional suffix'};
+var W=[
+{p:[['un','prefix'],['break','root'],['able','deriv']],e:'-able turns the verb break into an adjective, so it is derivational.'},
+{p:[['walk','root'],['ed','infl']],e:'-ed only marks past tense. It gives grammatical information, not a new word.'},
+{p:[['teach','root'],['er','deriv'],['s','infl']],e:'-er makes a new noun (one who teaches). The plural -s is inflectional.'},
+{p:[['dis','prefix'],['agree','root'],['ment','deriv']],e:'dis- changes the meaning and -ment makes a noun from a verb.'},
+{p:[['re','prefix'],['play','root'],['ing','infl']],e:'re- adds “again”. -ing marks the progressive, which is inflectional.'},
+{p:[['un','prefix'],['kind','root'],['ly','deriv']],e:'-ly makes an adverb from an adjective, so it is derivational.'},
+{p:[['friend','root'],['ship','deriv'],['s','infl']],e:'-ship builds an abstract noun. The final -s is the plural.'},
+{p:[['un','prefix'],['happi','root'],['ness','deriv']],e:'The root happy is spelled happi- here. -ness turns an adjective into a noun.'}];
+var $=function(i){return document.getElementById(i)};
+var mode,Q,qi,score,marks,streak,roundXp,xp=0,cuts,ok;
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function desc(v,p,m){return(v?'voiced ':'voiceless ')+p+' '+m}
+function show(id){['home','play','guide','end'].forEach(function(x){$(x).classList.toggle('hidden',x!==id)});window.scrollTo(0,0)}
+function rank(){return xp>=300?'Phonology Pro':xp>=150?'Field Linguist':xp>=50?'Sharp Ear':'Curious Listener'}
+function home(){$('hxp').textContent=xp+' XP · '+rank();show('home')}
+function pxp(){$('pxp').textContent='🔥'+streak+' · '+(xp+roundXp)+' XP'}
+function award(g){if(g){streak++;score++;roundXp+=10+(streak>=3?5:0)}else streak=0;marks.push(g?'🟩':'🟥');pxp()}
+function start(m){mode=m;document.body.dataset.t=m==='slice'?'m':'p';
+  Q=m==='slice'?sh(W):QZ[m]?sh(QZ[m].items):sh(Object.keys(S)).slice(0,8);qi=0;score=0;marks=[];streak=0;roundXp=0;
+  $('mname').textContent=MNAME[m];show('play');showQ()}
+function showQ(){
+  $('count').textContent=(qi+1)+' of '+Q.length;$('fill').style.width=(qi/Q.length*100)+'%';pxp();
+  ['vis','q','body','opts','fbwrap'].forEach(function(i){$(i).innerHTML=''});
+  if(mode==='tap')qTap();else if(mode==='name')qName();else if(QZ[mode])qQuiz();else qSlice();
+}
+function next(){qi++;qi<Q.length?showQ():finish()}
+function fb(g,txt,label,fn){
+  var f=el('div','fb');f.setAttribute('role','status');
+  f.appendChild(el('strong','',g?'Correct. ':'Not quite. '));f.appendChild(el('span','',txt));f.appendChild(document.createElement('br'));
+  var n=el('button','btn',label);n.onclick=fn;f.appendChild(n);$('fbwrap').appendChild(f);n.focus();
+}
+/* phonology: tap */
+function qTap(){
+  var s=Q[qi],d=S[s];$('q').textContent='Tap the '+desc(d[2],d[0],d[1])+'.';
+  var c=el('div','chart'),t=el('table'),hr=el('tr');hr.appendChild(el('th'));
+  PL.forEach(function(p){hr.appendChild(el('th','',p))});t.appendChild(hr);
+  MN.forEach(function(m){var r=el('tr');r.appendChild(el('th','r',m==='lateral approximant'?'lateral':m));
+    PL.forEach(function(p){var td=el('td'),dv=el('div');
+      Object.keys(S).filter(function(k){return S[k][0]===p&&S[k][1]===m}).sort(function(a,b){return S[a][2]-S[b][2]}).forEach(function(k){
+        var b=el('button','sym',k);b.dataset.k=k;b.setAttribute('aria-label',desc(S[k][2],p,m));b.onclick=function(){pickTap(k)};dv.appendChild(b)});
+      td.appendChild(dv);r.appendChild(td)});t.appendChild(r)});
+  c.appendChild(t);$('body').appendChild(c);
+}
+function pickTap(k){
+  var s=Q[qi],g=k===s;
+  document.querySelectorAll('.sym').forEach(function(b){b.disabled=true;if(b.dataset.k===s)b.classList.add('right');else if(b.dataset.k===k)b.classList.add('wrong')});
+  award(g);var d=S[s];
+  fb(g,'/'+s+'/ is a '+desc(d[2],d[0],d[1])+', as in “'+d[3]+'”.'+(g?'':' You tapped /'+k+'/, a '+desc(S[k][2],S[k][0],S[k][1])+'.'),qi+1<Q.length?'Next':'See result',next);
+}
+/* phonology: name */
+function qName(){
+  var s=Q[qi],d=S[s],v=d[2],p=d[0],m=d[1],ans=desc(v,p,m);
+  var po=PL.filter(function(x){return x!==p}),mo=MN.filter(function(x){return x!==m});
+  var vars=sh([desc(1-v,p,m),desc(v,sh(po)[0],m),desc(v,p,sh(mo)[0])]).slice(0,2);
+  var all=sh([ans].concat(vars));
+  $('vis').appendChild(el('div','big','/'+s+'/'));$('q').textContent='Which description fits this sound?';
+  all.forEach(function(o){var b=el('button','opt',o);b.dataset.k=o;b.onclick=function(){pickName(o,ans,s)};$('opts').appendChild(b)});
+}
+function pickName(o,ans,s){
+  var g=o===ans;
+  Array.prototype.forEach.call($('opts').children,function(b){b.disabled=true;if(b.dataset.k===ans)b.classList.add('right');else if(b.dataset.k===o)b.classList.add('wrong')});
+  award(g);fb(g,'/'+s+'/ is a '+ans+', as in “'+S[s][3]+'”.',qi+1<Q.length?'Next':'See result',next);
+}
+/* phonology: quiz rounds */
+function qQuiz(){
+  var it=Q[qi];
+  $('vis').appendChild(el('div','big',it.v));$('q').textContent=QZ[mode].q;
+  sh(it.o).forEach(function(o){var b=el('button','opt',o);b.dataset.k=o;b.onclick=function(){pickQ(o,it)};$('opts').appendChild(b)});
+}
+function pickQ(o,it){
+  var g=o===it.a;
+  Array.prototype.forEach.call($('opts').children,function(b){b.disabled=true;if(b.dataset.k===it.a)b.classList.add('right');else if(b.dataset.k===o)b.classList.add('wrong')});
+  award(g);fb(g,it.e,qi+1<Q.length?'Next':'See result',next);
+}
+/* morphology: slice */
+function total(w){return w.p.map(function(x){return x[0]}).join('')}
+function truth(w){var c=0,a=[];w.p.forEach(function(x,i){c+=x[0].length;if(i<w.p.length-1)a.push(c-1)});return a}
+function qSlice(){
+  cuts=[];ok=true;var w=Q[qi];$('q').textContent='Tap between letters to cut the word into morphemes.';
+  drawTiles();var b=el('button','btn','Check my cuts');b.onclick=checkCuts;$('opts').appendChild(b);
+}
+function drawTiles(lock){
+  var w=Q[qi],s=total(w),box=el('div','tiles');
+  s.split('').forEach(function(ch,i){box.appendChild(el('span','l',ch));
+    if(i<s.length-1){var g=el('button','gap'+(cuts.indexOf(i)>-1?' cut':''));g.setAttribute('aria-label','Cut after letter '+(i+1));g.disabled=!!lock;
+      g.onclick=function(){var k=cuts.indexOf(i);if(k>-1)cuts.splice(k,1);else cuts.push(i);drawTiles()};box.appendChild(g)}});
+  $('vis').innerHTML='';$('vis').appendChild(box);
+}
+function checkCuts(){
+  var w=Q[qi],a=cuts.slice().sort(function(x,y){return x-y}).join(),b=truth(w).join();
+  $('opts').innerHTML='';drawTiles(true);
+  if(a===b){lab(0)}
+  else{ok=false;award(false);cuts=truth(w);drawTiles(true);
+    fb(false,'The right split is '+w.p.map(function(x){return x[0]}).join(' + ')+'. '+w.e,qi+1<Q.length?'Next word':'See result',next)}
+}
+function segView(w,cur){var box=el('div','tiles');w.p.forEach(function(x,i){box.appendChild(el('span','seg'+(i===cur?' cur':''),x[0]));if(i<w.p.length-1)box.appendChild(el('span','mute','·'))});$('vis').innerHTML='';$('vis').appendChild(box)}
+function lab(j){
+  var w=Q[qi],seg=w.p[j];segView(w,j);$('fbwrap').innerHTML='';$('opts').innerHTML='';
+  $('q').textContent='What kind of morpheme is “'+seg[0]+'”?';
+  Object.keys(LB).forEach(function(k){var b=el('button','opt',LB[k]);b.dataset.k=k;
+    b.onclick=function(){
+      var g=k===seg[1];if(!g)ok=false;
+      Array.prototype.forEach.call($('opts').children,function(x){x.disabled=true;if(x.dataset.k===seg[1])x.classList.add('right');else if(x.dataset.k===k)x.classList.add('wrong')});
+      var last=j+1>=w.p.length;
+      if(last){award(ok)}
+      fb(g,last?w.e:'“'+seg[0]+'” is a '+LB[seg[1]].toLowerCase()+'.',last?(qi+1<Q.length?'Next word':'See result'):'Next morpheme',last?next:function(){lab(j+1)});
+    };$('opts').appendChild(b)});
+}
+function finish(){
+  var t=Q.length;$('fill').style.width='100%';xp+=roundXp;show('end');
+  $('etitle').textContent='Round complete';$('escore').textContent=score+' / '+t;$('eshare').textContent=marks.join('');
+  $('etext').textContent='+'+roundXp+' XP. '+(score===t?'Flawless. ':score>=t*0.7?'Strong round. ':'Keep training. ')+'Total: '+xp+' XP · '+rank()+'.';
+  if(mode==='slice')$('etext').textContent+=' Tip: derivational suffixes build new words, inflectional ones mark grammar.';
+  $('copied').textContent='';
+}
+var V=[['i','beat','close front unrounded vowel'],['ɪ','bit','near-close near-front vowel'],['ɛ','bet','open-mid front vowel'],['æ','bat','near-open front vowel'],['ɑ','father','open back unrounded vowel'],['ɔ','thought','open-mid back rounded vowel'],['ʊ','foot','near-close near-back rounded vowel'],['u','boot','close back rounded vowel'],['ʌ','cut','open-mid back unrounded vowel'],['ə','about','schwa: mid central vowel, always unstressed'],['ɚ','butter','r-colored schwa, unstressed'],['eɪ','bay','diphthong gliding from [e] toward [ɪ]'],['aɪ','buy','diphthong gliding from [a] toward [ɪ]'],['ɔɪ','boy','diphthong gliding from [ɔ] toward [ɪ]'],['oʊ','go','diphthong gliding from [o] toward [ʊ]'],['aʊ','cow','diphthong gliding from [a] toward [ʊ]']];
+function gShow(s,d,ex){var c=$('gdetail');c.innerHTML='';c.appendChild(el('div','big','/'+s+'/'));c.appendChild(el('p','',d.charAt(0).toUpperCase()+d.slice(1)));c.appendChild(el('p','mute','as in “'+ex+'”'))}
+function buildGuide(){
+  var t=el('table'),hr=el('tr');hr.appendChild(el('th'));
+  PL.forEach(function(p){hr.appendChild(el('th','',p))});t.appendChild(hr);
+  MN.forEach(function(m){var r=el('tr');r.appendChild(el('th','r',m==='lateral approximant'?'lateral':m));
+    PL.forEach(function(p){var td=el('td'),dv=el('div');
+      Object.keys(S).filter(function(k){return S[k][0]===p&&S[k][1]===m}).sort(function(a,b){return S[a][2]-S[b][2]}).forEach(function(k){
+        var b=el('button','sym',k);b.setAttribute('aria-label',desc(S[k][2],p,m));b.onclick=function(){gShow(k,desc(S[k][2],p,m),S[k][3])};dv.appendChild(b)});
+      td.appendChild(dv);r.appendChild(td)});t.appendChild(r)});
+  $('gchart').appendChild(t);
+  V.forEach(function(v){var b=el('button','sym',v[0]);b.onclick=function(){gShow(v[0],v[2],v[1])};$('gvow').appendChild(b)});
+}
+buildGuide();
+$('gbtn').onclick=function(){document.body.dataset.t='p';show('guide')};$('gback').onclick=home;
+document.querySelectorAll('.mode[data-m]').forEach(function(b){b.onclick=function(){start(b.dataset.m)}});
+$('again').onclick=function(){start(mode)};$('home2').onclick=home;$('back').onclick=home;
+$('copy').onclick=function(){
+  var n=MNAME[mode];
+  var s='Linguist’s Lab · '+n+' '+score+'/'+Q.length+'\n'+marks.join('')+'\nCan you beat me?';
+  try{navigator.clipboard.writeText(s).then(function(){$('copied').textContent='Copied. Paste it in your story or comments.'},function(){$('copied').textContent=s})}catch(e){$('copied').textContent=s}
+};
+</script>
+</body>
+</html>
